@@ -2,7 +2,7 @@
 set -euo pipefail
 
 RELEASE_NAME="pib323"
-CHART_PATH="./helm/pib323HW"
+CHART_PATH="./helm/webapp"
 NAMESPACE="pib323"
 
 if ! command -v helm &> /dev/null; then
