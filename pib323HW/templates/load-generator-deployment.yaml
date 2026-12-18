@@ -1,0 +1,29 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Values.loadGenerator.name }}
+  namespace: {{ .Values.namespace }}
+  labels:
+    app: {{ .Values.loadGenerator.name }}
+spec:
+  replicas: {{ .Values.loadGenerator.replicas }}
+  selector:
+    matchLabels:
+      app: {{ .Values.loadGenerator.name }}
+  template:
+    metadata:
+      labels:
+        app: {{ .Values.loadGenerator.name }}
+    spec:
+      containers:
+        - name: load-generator
+          image: "{{ .Values.loadGenerator.image.repository }}:{{ .Values.loadGenerator.image.tag }}"
+          imagePullPolicy: {{ .Values.loadGenerator.image.pullPolicy }}
+          env:
+            - name: APP_MODE
+              value: {{ .Values.loadGenerator.env.appMode | quote }}
+          envFrom:
+            - configMapRef:
+                name: {{ .Values.loadGenerator.configMapName }}
+          resources:
+            {{- toYaml .Values.loadGenerator.resources | nindent 12 }}

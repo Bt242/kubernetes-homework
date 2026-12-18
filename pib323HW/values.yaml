@@ -1,0 +1,75 @@
+namespace: pib323
+
+backend:
+  name: python-backend
+  replicas: 2
+  image:
+    repository: bt242/python-webapp
+    tag: "2.0"
+    pullPolicy: IfNotPresent
+  service:
+    type: ClusterIP
+    port: 8004
+    targetPort: 5000
+  env:
+    appMode: "server"
+    appVersion: "2.0"
+  resources:
+    requests:
+      cpu: "100m"
+      memory: "128Mi"
+    limits:
+      cpu: "500m"
+      memory: "256Mi"
+
+hpa:
+  name: python-hpa
+  minReplicas: 2
+  maxReplicas: 5
+  targetCPUUtilizationPercentage: 50
+
+nginx:
+  name: nginx-frontend
+  configMapName: nginx-config
+  replicas: 1
+  image:
+    repository: nginx
+    tag: "latest"
+    pullPolicy: IfNotPresent
+  service:
+    type: NodePort
+    port: 80
+    targetPort: 80
+    nodePort: 30044
+  resources:
+    requests:
+      cpu: "50m"
+      memory: "64Mi"
+    limits:
+      cpu: "250m"
+      memory: "128Mi"
+  title: "Updated Nginx Page - PIB323 v2"
+  heading: "Kubernetes Homework – Updated v2 (PIB323)"
+
+loadGenerator:
+  name: python-load-generator
+  configMapName: load-generator-config
+  replicas: 1
+  image:
+    repository: bt242/python-webapp
+    tag: "2.0"
+    pullPolicy: IfNotPresent
+  env:
+    appMode: "load-generator"
+  config:
+    backendUrl: "http://python-backend:8004"
+    requestInterval: "0.5"
+    computeDuration: "10"
+    concurrentRequests: "6"
+  resources:
+    requests:
+      cpu: "50m"
+      memory: "64Mi"
+    limits:
+      cpu: "200m"
+      memory: "128Mi"
