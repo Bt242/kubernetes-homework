@@ -9,7 +9,7 @@ from flask import Flask, jsonify, request
 
 app = Flask(__name__)
 
-APP_VERSION = os.environ.get("APP_VERSION", "1.0")
+APP_VERSION = os.environ.get("APP_VERSION", "2.0")
 HOSTNAME = socket.gethostname()
 
 def is_prime(n: int) -> bool:
@@ -28,8 +28,9 @@ def is_prime(n: int) -> bool:
 @app.route("/api/message", methods=["GET"])
 def get_message():
     return jsonify({
-        "message": "Hello from Python!",
-        "application": "Kubernetes homework"
+        "message": "Hello from Python v2.0! (Updated)",
+        "application": "Kubernetes homework",
+        "version": APP_VERSION
     })
 
 @app.route("/api/info", methods=["GET"])
