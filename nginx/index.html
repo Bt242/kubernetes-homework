@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Two-Tier Web Application</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 700px;
+            margin: 40px auto;
+            padding: 0 20px;
+            background-color: #f4f6f9;
+            color: #333;
+        }
+        .card {
+            background: white;
+            padding: 24px;
+            border-radius: 8px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+        }
+        button {
+            padding: 10px 16px;
+            margin: 8px 8px 8px 0;
+            border: none;
+            border-radius: 4px;
+            background-color: #0d6efd;
+            color: white;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        button:hover {
+            background-color: #0b5ed7;
+        }
+        pre {
+            background: #1e1e1e;
+            color: #d4d4d4;
+            padding: 14px;
+            border-radius: 4px;
+            overflow-x: auto;
+            min-height: 60px;
+        }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h1>Kubernetes Homework – Two-Tier Web Application</h1>
+        <p>Nginx frontend communicating with the Python backend via Kubernetes Service DNS.</p>
+
+        <div>
+            <button onclick="callApi('/api/message')">Get Backend Message</button>
+            <button onclick="callApi('/api/info')">Get Backend Info</button>
+            <button onclick="callApi('/api/compute?seconds=3')">Run CPU Computation (3s)</button>
+        </div>
+
+        <h3>Response:</h3>
+        <pre id="output">Click a button to send a request...</pre>
+
+        <p style="font-size: 12px; color: #666; margin-top: 20px;">
+            Direct links:
+            <a href="/api/message">/api/message</a> |
+            <a href="/api/info">/api/info</a> |
+            <a href="/api/compute?seconds=3">/api/compute?seconds=3</a> |
+            <a href="/health">/health</a>
+        </p>
+    </div>
+
+    <script>
+        async function callApi(url) {
+            const output = document.getElementById('output');
+            output.textContent = 'Loading ' + url + '...';
+            try {
+                const res = await fetch(url);
+                const data = await res.json();
+                output.textContent = JSON.stringify(data, null, 2);
+            } catch (err) {
+                output.textContent = 'Error: ' + err.message;
+            }
+        }
+    </script>
+</body>
+</html>
