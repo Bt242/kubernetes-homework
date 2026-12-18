@@ -2,6 +2,8 @@ import os
 import socket
 import time
 import math
+import logging
+from concurrent.futures import ThreadPoolExecutor, as_completed
 import requests
 from flask import Flask, jsonify, request
 
@@ -69,23 +71,46 @@ def compute():
 def health():
     return jsonify({"status": "healthy"}), 200
 
+def send_single_request(url, seconds, request_id):
+    try:
+        resp = requests.get(url, params={"seconds": seconds}, timeout=30)
+        logging.info(f"[Req #{request_id}] Status: {resp.status_code} | Response: {resp.text[:100]}")
+    except requests.exceptions.RequestException as e:
+        logging.error(f"[Req #{request_id}] Connection error: {e}")
+
 def run_load_generator():
-    target_url = os.environ.get("TARGET_URL", "http://backend-service:5000/api/compute?seconds=2")
-    interval = float(os.environ.get("REQUEST_INTERVAL", "0.5"))
-    
-    print(f"Load generator elindult -> cél: {target_url}, időköz: {interval}s", flush=True)
-    while True:
-        try:
-            response = requests.get(target_url, timeout=20)
-            print(f"[{response.status_code}] {response.text}", flush=True)
-        except Exception as e:
-            print(f"Hiba a kérés küldésekor: {e}", flush=True)
-        time.sleep(interval)
-        
+    logging.basicConfig(
+        level=logging.INFO,
+        format="%(asctime)s [%(levelname)s] %(message)s"
+    )
+    target_url = os.getenv("BACKEND_URL", "http://python-backend:8004").rstrip("/")
+    endpoint = "/api/compute"
+    compute_seconds = float(os.getenv("COMPUTE_DURATION", "5"))
+    request_interval = float(os.getenv("REQUEST_INTERVAL", "1"))
+    concurrency = int(os.getenv("CONCURRENT_REQUESTS", "3"))
+    full_url = f"{target_url}{endpoint}"
+    logging.info(
+        f"Starting load generator -> URL: {full_url}, seconds={compute_seconds}, "
+        f"concurrency={concurrency}, interval={request_interval}s"
+    )
+
+    batch = 1
+    with ThreadPoolExecutor(max_workers=concurrency) as executor:
+        while True:
+            logging.info(f"--- Batch #{batch} starting ({concurrency} concurrent requests) ---")
+            futures = [
+                executor.submit(send_single_request, full_url, compute_seconds, f"{batch}-{i+1}")
+                for i in range(concurrency)
+            ]
+            for future in as_completed(futures):
+                future.result()
+
+            batch += 1
+            time.sleep(request_interval)
+
 if __name__ == "__main__":
-    app_mode = os.environ.get("APP_MODE", "server")
+    app_mode = os.getenv("APP_MODE", "server")
     if app_mode == "load-generator":
         run_load_generator()
     else:
-        port = int(os.environ.get("PORT", 5000))
-        app.run(host="0.0.0.0", port=port)
+        app.run(host="0.0.0.0", port=5000)
