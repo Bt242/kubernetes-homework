@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-RELEASE_NAME="pib323"
+RELEASE_NAME="pib323-app"
 CHART_PATH="./helm/webapp"
 NAMESPACE="pib323"
 
